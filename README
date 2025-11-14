@@ -1,0 +1,29 @@
+## 1. ¿Por qué el saldo final es diferente al teórico sin locks?
+
+Porque ocurre una **condición de carrera**.  
+Varios hilos leen el saldo al mismo tiempo, antes de que otro hilo lo modifique.  
+Ejemplo:
+
+- Hilo A lee: saldo = 500  
+- Hilo B lee: saldo = 500  
+- Ambos creen que hay suficiente dinero  
+- Ambos retiran  
+- El saldo queda mal calculado (se resta dos veces desde el mismo valor)
+
+Esto produce valores incorrectos o incluso saldo negativo.
+
+## 2. ¿Qué pasa si removemos el `time.sleep(0.1)` en el retiro?
+
+Se reduce mucho la probabilidad de que ocurra una condición de carrera.  
+Eso no significa que desaparezca — simplemente se vuelve más difícil de observar.
+
+Sin `sleep`, los hilos ejecutan tan rápido que rara vez chocan en la lectura del saldo.
+
+
+## 3. ¿Cómo afecta el lock al rendimiento?
+
+El lock **evita las condiciones de carrera**, pero:
+
+- Solo permite que *un hilo a la vez* entre a la sección crítica.
+- Esto **reduce el paralelismo real**
+- Los hilos “hacen cola”, por lo que el programa tarda un poco más
